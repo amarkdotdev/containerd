@@ -814,6 +814,10 @@ func (c *criService) buildLinuxSpec(
 	var ociSpecOpts oci.SpecOpts
 	if ociRuntime.CgroupWritable {
 		ociSpecOpts = customopts.WithMountsCgroupWritable(c.os, config, extraMounts, mountLabel, runtimeHandler)
+		if isUnifiedCgroupsMode() && !securityContext.GetPrivileged() {
+			annotations := map[string]string{"org.systemd.property.Delegate": "true"}
+			specOpts = append(specOpts, oci.WithAnnotations(annotations))
+		}
 	} else {
 		ociSpecOpts = customopts.WithMounts(c.os, config, extraMounts, mountLabel, runtimeHandler)
 	}
